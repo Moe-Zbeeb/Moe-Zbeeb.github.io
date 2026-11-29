@@ -32,6 +32,7 @@
 }
 
 .note-article {
+  --plot-safe: #626b74;
   font-size: 16px;
   line-height: 1.6;
   overflow-wrap: anywhere;
@@ -102,6 +103,69 @@
 
 .plot-accent {
   color: var(--link-color);
+}
+
+.plot-panels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 20px;
+}
+
+.plot-panels-three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.plot-panel-title {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.plot-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  margin-block: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.plot-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.plot-key::before {
+  content: "";
+  width: 14px;
+  height: 8px;
+  background: var(--plot-key-color);
+}
+
+.plot-key-safe {
+  --plot-key-color: var(--plot-safe);
+}
+
+.plot-key-unsafe {
+  --plot-key-color: var(--link-color);
+}
+
+.plot-key-line::before {
+  width: 18px;
+  height: 2px;
+}
+
+.plot-key-point::before,
+.plot-key-square::before {
+  width: 8px;
+}
+
+.plot-key-point::before {
+  border-radius: 50%;
 }
 
 .note-article figcaption {
@@ -175,8 +239,44 @@
   border-bottom: 0;
 }
 
+.plot-value-table {
+  table-layout: fixed;
+}
+
+.plot-value-table thead th:first-child {
+  width: 40%;
+}
+
+.plot-value-table tbody :is(th, td) {
+  vertical-align: middle;
+}
+
+.plot-value {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 4ch;
+  align-items: center;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.plot-value::before {
+  content: "";
+  height: 5px;
+  background: linear-gradient(to right, var(--bar-color, var(--plot-safe)) var(--score), #e7e9eb var(--score));
+}
+
+.plot-value-table td:last-child {
+  --bar-color: var(--link-color);
+}
+
 .note-article .best {
   background: #e2f0d9;
+}
+
+@media (max-width: 680px) {
+  .plot-panels:not(.plot-panels-three) {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media (max-width: 560px) {
@@ -187,5 +287,22 @@
   .note-article .numeric-table th,
   .note-article .numeric-table td {
     padding-inline: 4px;
+  }
+
+  .plot-panels-three {
+    gap: 8px;
+  }
+
+  .plot-value-table thead th:first-child {
+    width: 36%;
+  }
+
+  .plot-value {
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
+
+  .plot-value::before {
+    grid-row: 2;
   }
 }

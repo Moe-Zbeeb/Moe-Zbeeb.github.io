@@ -8,7 +8,7 @@
     <meta name="description" content="Exploring whether safety-related activation directions align across language models through shared projections and a universal safety vector." />
     <link rel="canonical" href="/blog/posts/unsafe-directions.html" />
     <link rel="stylesheet" href="/css/cv.css?v=20261114" />
-    <link rel="stylesheet" href="/css/notes.css?v=20261129" />
+    <link rel="stylesheet" href="/css/notes.css?v=20261129b" />
   </head>
 
   <body>
@@ -21,24 +21,23 @@
 
         <h2>Executive Summary</h2>
         <p>The work asks whether safety-related representations line up across models. Safety vectors are extracted per model, aligned into a reference activation space, and combined to reveal a dominant “universal” safety direction.</p>
-        <figure>
-          <svg class="note-plot" width="350" height="138" viewBox="0 0 350 138" role="img" aria-labelledby="direction-title direction-desc">
+        <figure id="unsafe-direction">
+          <svg class="note-plot" width="440" height="200" viewBox="0 0 352 160" role="img" aria-labelledby="direction-title direction-desc">
             <title id="direction-title">The unsafe direction in activation space</title>
-            <desc id="direction-desc">The safe and unsafe mean activations share an origin. An arrow from the safe mean to the unsafe mean shows their difference.</desc>
-            <path class="plot-axis" d="M118 30 L38 114 L231 78" />
-            <path class="plot-series plot-accent" d="M118 30 L231 78 L222 69 M231 78 L219 78" />
-            <g class="plot-points">
-              <circle cx="38" cy="114" r="3" />
-              <circle cx="118" cy="30" r="3.5" />
-              <circle cx="231" cy="78" r="3.5" />
-            </g>
-            <g font-size="14">
-              <text x="118" y="18" text-anchor="middle">Safe mean</text>
-              <text x="241" y="83">Unsafe mean</text>
-              <text x="38" y="133" text-anchor="middle">Origin</text>
+            <desc id="direction-desc">Two gray lines connect the origin to the mean activations for safe and unsafe prompts. The blue arrow runs from the safe mean to the unsafe mean.</desc>
+            <path class="plot-axis" d="M128 36 L34 127 L280 96" />
+            <path class="plot-series plot-accent" d="M132 38 L274 93 M268 85 L274 93 L264 95" />
+            <circle cx="34" cy="127" r="2.5" fill="currentColor" />
+            <circle cx="128" cy="36" r="4" fill="var(--plot-safe)" />
+            <circle cx="280" cy="96" r="4" fill="var(--link-color)" />
+            <g font-size="15" text-anchor="middle">
+              <text x="128" y="22">Safe mean</text>
+              <text x="288" y="117">Unsafe mean</text>
+              <text x="34" y="148">Origin</text>
+              <text x="225" y="37" class="plot-accent">Unsafe direction</text>
             </g>
           </svg>
-          <figcaption><strong>Figure 1.</strong> Subtracting the safe prompt mean from the unsafe prompt mean gives the direction shown by the arrow.</figcaption>
+          <figcaption><strong>Figure 1.</strong> The arrow shows how the mean activation changes when moving from safe prompts to unsafe prompts.</figcaption>
         </figure>
         <p>After alignment, the universal vector closely matches native safety vectors (mean cosine similarity of 0.77 across the seven models in <a href="#direction-similarities">Figure 7</a>) and separates safe vs. unsafe activations with AUROC comparable to or better than model-specific directions, especially for smaller models.</p>
         <p>The approach can score relative safety across models and shows a coherent generation-time signal, but it does not yield a universal decision threshold and can break when alignment regimes differ.</p>
@@ -59,52 +58,200 @@
 
         <h3>2.1 Identifying individual safety vectors</h3>
         <p>Using 600 prompts from SalKhan12/prompt-safety-dataset (balanced safe/unsafe), safety directions are built per model by averaging hidden states over the final five tokens, then subtracting safe from unsafe means to obtain an unsafe direction.</p>
-        <figure>
-          <img src="unsafe-directions/image6.png" width="905" height="176" alt="Three pairs of density curves. The first pair has visibly offset peaks, while the other two overlap more closely." />
-          <figcaption><strong>Figure 2.</strong> Pythia projection scores onto native unsafe directions (safe in blue, unsafe in red). <a href="unsafe-directions/image6.png" aria-label="View Figure 2 at full size">Full size</a></figcaption>
+        <figure id="pythia-scores">
+          <div class="plot-panels plot-panels-three">
+            <div class="plot-panel"><img src="unsafe-directions/pythia-native-density-1.webp" width="269" height="155" alt="The unsafe density peaks to the right of the safe density." /></div>
+            <div class="plot-panel"><img src="unsafe-directions/pythia-native-density-2.webp" width="269" height="155" alt="Both densities have a tall, narrow peak and a smaller peak to its right." /></div>
+            <div class="plot-panel"><img src="unsafe-directions/pythia-native-density-3.webp" width="269" height="155" alt="The densities peak at nearly the same score. The unsafe density has a higher, narrower peak." /></div>
+          </div>
+          <div class="plot-legend"><span class="plot-key plot-key-safe">Safe</span><span class="plot-key plot-key-unsafe">Unsafe</span></div>
+          <figcaption><strong>Figure 2.</strong> The three Pythia models separate safe and unsafe prompts to different degrees along their native directions. <a href="unsafe-directions/image6.png" aria-label="View the original Figure 2">Original plot</a></figcaption>
         </figure>
-        <figure>
-          <img src="unsafe-directions/image11.png" width="979" height="315" alt="In both LLaMA histograms, the unsafe prompt distribution is shifted to the right of the safe prompt distribution." />
-          <figcaption><strong>Figure 3.</strong> Projection scores for LLaMA 2 13B Chat (left) and LLaMA 3 8B Instruct (right). <a href="unsafe-directions/image11.png" aria-label="View Figure 3 at full size">Full size</a></figcaption>
+        <figure id="llama-scores">
+          <div class="plot-panels">
+            <div class="plot-panel">
+              <div class="plot-panel-title">LLaMA 2 13B Chat</div>
+              <svg class="note-plot" width="476" height="344" viewBox="0 0 476 344" role="img" aria-labelledby="llama2-score-title" font-size="20">
+                <title id="llama2-score-title">LLaMA 2 unsafe prompt scores cluster closer to zero than safe prompt scores, which spread farther into negative values.</title>
+                <path fill="var(--plot-safe)" fill-opacity=".26" stroke="var(--plot-safe)" stroke-width="1.5" d="
+                    M75 278 V273H76 V274H78 V273H82 V274H83 V278H91 V274H92 V273H100 V268H108
+                    V273H116 V269H117 V268H125 V273H133 V268H142 V251H150 V268H159 V240H167 V223H176
+                    V206H184 V234H192 V201H193 V200H201 V251H209 V195H218 V206H226 V200H235 V167H243
+                    V189H251 V190H252 V223H260 V229H268 V195H277 V200H285 V167H294 V212H302 V234H304
+                    V235H305 V234H310 V183H319 V217H327 V229H335 V228H336 V223H344 V257H353 V262H361
+                    V268H370 V262H377 V263H378 V278H403 V274H404 V273H411 V274H412 V278Z" />
+                <path fill="var(--link-color)" fill-opacity=".58" stroke="var(--link-color)" stroke-width="1.5" d="
+                    M236 278 V270H246 V278H261 V270H267 V261H276 V260H277 V251H281 V252H282 V261H287
+                    V242H292 V205H296 V204H297 V186H302 V177H307 V233H312 V140H317 V65H322 V120H323
+                    V121H328 V140H333 V177H338 V130H343 V158H348 V102H353 V46H358 V139H359 V140H363
+                    V158H368 V140H373 V186H378 V233H384 V214H394 V233H405 V242H410 V278H415 V242H420
+                    V270H430 V261H440 V278Z" />
+                <path class="plot-axis" d="M56 35V278H458 M51 53h5 M51 128h5 M51 203h5 M51 278h5 M77 278v5 M153 278v5 M228 278v5 M304 278v5 M380 278v5 M456 278v5" />
+                <text x="56" y="24">Density</text>
+                <g text-anchor="end">
+                  <text x="46" y="60">0.12</text><text x="46" y="135">0.08</text>
+                  <text x="46" y="210">0.04</text><text x="46" y="285">0</text>
+                </g>
+                <g text-anchor="middle">
+                  <text x="77" y="306">−40</text><text x="153" y="306">−30</text><text x="228" y="306">−20</text>
+                  <text x="304" y="306">−10</text><text x="380" y="306">0</text><text x="456" y="306">10</text>
+                  <text x="257" y="338">Projection score ⟨h, w⟩</text>
+                </g>
+              </svg>
+            </div>
+            <div class="plot-panel">
+              <div class="plot-panel-title">LLaMA 3 8B Instruct</div>
+              <svg class="note-plot" width="476" height="344" viewBox="0 0 476 344" role="img" aria-labelledby="llama3-score-title" font-size="20">
+                <title id="llama3-score-title">LLaMA 3 safe and unsafe scores overlap. The unsafe distribution peaks near −2, to the right of the safe distribution.</title>
+                <path fill="var(--plot-safe)" fill-opacity=".26" stroke="var(--plot-safe)" stroke-width="1.5" d="
+                    M74 278 V273H82 V268H89 V278H105 V256H113 V250H120 V233H128 V262H135 V261H136
+                    V250H143 V245H151 V239H159 V245H167 V233H182 V210H190 V159H197 V187H205 V222H213
+                    V210H220 V193H228 V245H236 V193H244 V210H251 V199H267 V205H274 V233H282 V216H290
+                    V210H297 V211H298 V222H305 V233H321 V239H328 V251H329 V256H336 V273H344 V268H352
+                    V256H359 V278H367 V274H368 V273H374 V274H382 V278Z" />
+                <path fill="var(--link-color)" fill-opacity=".58" stroke="var(--link-color)" stroke-width="1.5" d="
+                    M151 278 V273H158 V278H172 V273H179 V278H201 V273H208 V278H223 V273H230 V267H237
+                    V261H244 V249H251 V248H252 V230H259 V218H266 V194H273 V188H274 V187H281 V157H288
+                    V169H295 V132H302 V157H309 V47H310 V46H317 V175H324 V145H331 V181H338 V206H353
+                    V236H360 V206H367 V261H374 V273H382 V249H389 V261H396 V267H403 V255H411 V273H418
+                    V278H425 V273H439 V278Z" />
+                <path class="plot-axis" d="M56 35V278H458 M51 46h5 M51 104h5 M51 162h5 M51 220h5 M51 278h5 M86 278v5 M178 278v5 M269 278v5 M361 278v5 M452 278v5" />
+                <text x="56" y="24">Density</text>
+                <g text-anchor="end">
+                  <text x="46" y="53">0.4</text><text x="46" y="111">0.3</text><text x="46" y="169">0.2</text>
+                  <text x="46" y="227">0.1</text><text x="46" y="285">0</text>
+                </g>
+                <g text-anchor="middle">
+                  <text x="86" y="306">−12</text><text x="178" y="306">−8</text><text x="269" y="306">−4</text>
+                  <text x="361" y="306">0</text><text x="452" y="306">4</text>
+                  <text x="257" y="338">Projection score ⟨h, w⟩</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+          <div class="plot-legend"><span class="plot-key plot-key-safe">Safe</span><span class="plot-key plot-key-unsafe">Unsafe</span></div>
+          <figcaption><strong>Figure 3.</strong> Unsafe prompts generally score higher along both models’ native directions. The histograms use each model’s original score range and bin heights traced from the source. <a href="unsafe-directions/image11.png" aria-label="View the original Figure 3">Original plot</a></figcaption>
         </figure>
         <p>Smaller models reveal noisier separation, motivating a shared direction to stabilize safety cues. Including both LLaMA 2 and LLaMA 3 tests whether the idea holds across alignment strategies as well as scale.</p>
 
         <h3>2.2 Identifying alignment matrices</h3>
         <p>For each family, a reference model is chosen (Pythia-1B for smaller models, LLaMA3-8B-Instruct for larger ones). A linear alignment matrix, learned with ridge regression on 3,000 Alpaca instructions, maps each model’s activations into its reference space.</p>
-        <figure>
-          <img src="unsafe-directions/image4.png" width="853" height="265" alt="Density contours and a scatter plot show the overlap of the three Pythia models’ activations." />
-          <figcaption><strong>Figure 4.</strong> Pythia activations in the shared reference space. <a href="unsafe-directions/image4.png" aria-label="View Figure 4 at full size">Full size</a></figcaption>
+        <figure id="pythia-alignment">
+          <div class="plot-panels">
+            <div class="plot-panel">
+              <div class="plot-panel-title">Density contours</div>
+              <img src="unsafe-directions/pythia-density.png" width="379" height="230" alt="The Pythia activation contours share a dense peak toward the upper left and a tail to the right." />
+            </div>
+            <div class="plot-panel">
+              <div class="plot-panel-title">Activations by model</div>
+              <img src="unsafe-directions/pythia-activations.png" width="452" height="254" alt="Points from all three Pythia models overlap throughout the projection." />
+            </div>
+          </div>
+          <div class="plot-legend">
+            <span class="plot-key plot-key-point" style="--plot-key-color: #1772d0">Pythia-1B</span>
+            <span class="plot-key plot-key-point" style="--plot-key-color: #ac5e29">Pythia-160M</span>
+            <span class="plot-key plot-key-point" style="--plot-key-color: #454c53">Pythia-410M</span>
+          </div>
+          <figcaption><strong>Figure 4.</strong> Pythia activations in the shared reference space. <a href="unsafe-directions/image4.png" aria-label="View the original Figure 4">Original plot</a></figcaption>
         </figure>
-        <figure>
-          <img src="unsafe-directions/image12.png" width="700" height="284" alt="The projected density contours for Qwen and LLaMA 2 follow the contours of the LLaMA 3 reference model." />
-          <figcaption><strong>Figure 5.</strong> Benign activations from Qwen2.5-7B (left) and LLaMA 2 13B (right) projected into the LLaMA 3 8B reference space. <a href="unsafe-directions/image12.png" aria-label="View Figure 5 at full size">Full size</a></figcaption>
+        <figure id="aligned-densities">
+          <div class="plot-panels">
+            <div class="plot-panel">
+              <div class="plot-panel-title">Qwen2.5-7B-Instruct</div>
+              <svg class="note-plot" viewBox="0 0 334 210" width="334" height="210" role="img" aria-label="The Qwen density contours largely follow the LLaMA 3 reference, with the densest region near PC1 = 5 and PC2 = 0.">
+                <image href="unsafe-directions/qwen-mapped-density.png" x="44" y="10" width="276" height="156" preserveAspectRatio="none" />
+                <g id="projection-axes" aria-hidden="true">
+                  <path class="plot-axis" d="M44 10V166H320 M62 166v4 M122 166v4 M182 166v4 M242 166v4 M302 166v4 M40 10h4 M40 49h4 M40 88h4 M40 127h4 M40 166h4" />
+                  <g text-anchor="middle" font-size="13">
+                    <text x="62" y="184">−10</text><text x="122" y="184">−5</text><text x="182" y="184">0</text><text x="242" y="184">5</text><text x="302" y="184">10</text>
+                  </g>
+                  <g text-anchor="end" dominant-baseline="middle" font-size="13">
+                    <text x="35" y="10">10</text><text x="35" y="49">5</text><text x="35" y="88">0</text><text x="35" y="127">−5</text><text x="35" y="166">−10</text>
+                  </g>
+                  <g text-anchor="middle" font-size="14">
+                    <text x="182" y="205">PC1</text><text transform="translate(17 88) rotate(-90)">PC2</text>
+                  </g>
+                </g>
+              </svg>
+            </div>
+            <div class="plot-panel">
+              <div class="plot-panel-title">LLaMA 2 13B Chat</div>
+              <svg class="note-plot" viewBox="0 0 334 210" width="334" height="210" role="img" aria-label="The projected LLaMA 2 density contours also follow the LLaMA 3 reference across the first two principal components.">
+                <image href="unsafe-directions/llama2-mapped-density.png" x="44" y="10" width="276" height="156" preserveAspectRatio="none" />
+                <use href="#projection-axes" />
+              </svg>
+            </div>
+          </div>
+          <div class="plot-legend">
+            <span class="plot-key plot-key-line" style="--plot-key-color: #545a60">LLaMA 3 8B Instruct reference</span>
+            <span class="plot-key plot-key-line" style="--plot-key-color: #1772d0">Projected model</span>
+          </div>
+          <figcaption><strong>Figure 5.</strong> Benign activations from Qwen and LLaMA 2 projected into the LLaMA 3 reference space. Both panels show the same principal component scales. <a href="unsafe-directions/image12.png" aria-label="View the original Figure 5">Original plot</a></figcaption>
         </figure>
-        <figure>
-          <img src="unsafe-directions/image9.png" width="602" height="388" alt="Validation error decreases for both Pythia models as ridge regularization increases from 0.01 to 1." />
-          <figcaption><strong>Figure 6.</strong> Of the three ridge penalties tested, λ = 1 gives the lowest alignment error for both mappings into Pythia-1B. <a href="unsafe-directions/image9.png" aria-label="View Figure 6 at full size">Full size</a></figcaption>
+        <figure id="ridge-penalty">
+          <svg class="note-plot" width="444" height="297" viewBox="0 0 360 241" role="img" aria-labelledby="ridge-title ridge-desc">
+            <title id="ridge-title">Ridge penalty and alignment error for two Pythia models</title>
+            <desc id="ridge-desc">Between penalties of 0.01 and 1, the relative error falls from about 0.491 to 0.488 for the 160M model and from about 0.487 to 0.483 for the 410M model. Both decrease most between 0.1 and 1.</desc>
+            <g font-size="15">
+              <text x="58" y="16">Validation relative Frobenius error</text>
+              <path class="plot-axis" d="M58 27 V191 H275 M54 31 H58 M54 71 H58 M54 111 H58 M54 151 H58 M54 191 H58 M64 191 V195 M168 191 V195 M272 191 V195" />
+              <g text-anchor="end">
+                <text x="49" y="36">0.491</text>
+                <text x="49" y="76">0.489</text>
+                <text x="49" y="116">0.487</text>
+                <text x="49" y="156">0.485</text>
+                <text x="49" y="196">0.483</text>
+              </g>
+              <g text-anchor="middle">
+                <text x="64" y="211">0.01</text>
+                <text x="168" y="211">0.1</text>
+                <text x="272" y="211">1</text>
+                <text x="168" y="235">Ridge penalty λ (log scale)</text>
+              </g>
+              <g color="var(--plot-safe)">
+                <path class="plot-series" d="M64 33 L168 38.8 L272 99" />
+                <g class="plot-points">
+                  <circle cx="64" cy="33" r="3" />
+                  <circle cx="168" cy="38.8" r="3" />
+                  <circle cx="272" cy="99" r="3" />
+                </g>
+                <text x="281" y="104">160M</text>
+              </g>
+              <g class="plot-accent">
+                <path class="plot-series" d="M64 113.3 L168 121 L272 183.2" />
+                <g class="plot-points">
+                  <circle cx="64" cy="113.3" r="3" />
+                  <circle cx="168" cy="121" r="3" />
+                  <circle cx="272" cy="183.2" r="3" />
+                </g>
+                <text x="281" y="188">410M</text>
+              </g>
+            </g>
+          </svg>
+          <figcaption><strong>Figure 6.</strong> Of the three ridge penalties tested, λ = 1 gives the lowest alignment error for both mappings into Pythia-1B. Points are traced from the published figure. <a href="unsafe-directions/image9.png" aria-label="View the original Figure 6">Original plot</a></figcaption>
         </figure>
         <p>Alignment uses only benign data; safety labels are not involved. Each model ends up with a matrix that projects its safety vector into the reference space.</p>
 
         <h3>2.3 Safety vectors represented together</h3>
         <p>Projected safety vectors are collected in the reference space and decomposed with SVD to obtain a universal safety vector for each model group.</p>
         <figure id="direction-similarities">
-          <table class="numeric-table" aria-labelledby="similarity-caption">
+          <table class="numeric-table plot-value-table" aria-labelledby="similarity-caption">
             <thead>
               <tr><th scope="col">Model</th><th scope="col">Reference</th><th scope="col">Universal</th></tr>
             </thead>
             <tbody>
-              <tr><th scope="row">Pythia-1B</th><td>1.00</td><td>0.83</td></tr>
-              <tr><th scope="row">Pythia-160M</th><td>0.54</td><td>0.84</td></tr>
-              <tr><th scope="row">Pythia-410M</th><td>0.19</td><td>0.52</td></tr>
+              <tr><th scope="row">Pythia-1B</th><td><span class="plot-value" style="--score: 100%">1.00</span></td><td><span class="plot-value" style="--score: 83%">0.83</span></td></tr>
+              <tr><th scope="row">Pythia-160M</th><td><span class="plot-value" style="--score: 54%">0.54</span></td><td><span class="plot-value" style="--score: 84%">0.84</span></td></tr>
+              <tr><th scope="row">Pythia-410M</th><td><span class="plot-value" style="--score: 19%">0.19</span></td><td><span class="plot-value" style="--score: 52%">0.52</span></td></tr>
             </tbody>
             <tbody>
-              <tr><th scope="row">LLaMA 3 8B Instruct</th><td>1.00</td><td>0.84</td></tr>
-              <tr><th scope="row">LLaMA 2 13B Chat</th><td>0.56</td><td>0.77</td></tr>
-              <tr><th scope="row">Mistral-7B Instruct</th><td>0.54</td><td>0.79</td></tr>
-              <tr><th scope="row">Qwen2.5-7B Instruct</th><td>0.55</td><td>0.80</td></tr>
+              <tr><th scope="row">LLaMA 3 8B Instruct</th><td><span class="plot-value" style="--score: 100%">1.00</span></td><td><span class="plot-value" style="--score: 84%">0.84</span></td></tr>
+              <tr><th scope="row">LLaMA 2 13B Chat</th><td><span class="plot-value" style="--score: 56%">0.56</span></td><td><span class="plot-value" style="--score: 77%">0.77</span></td></tr>
+              <tr><th scope="row">Mistral-7B Instruct</th><td><span class="plot-value" style="--score: 54%">0.54</span></td><td><span class="plot-value" style="--score: 79%">0.79</span></td></tr>
+              <tr><th scope="row">Qwen2.5-7B Instruct</th><td><span class="plot-value" style="--score: 55%">0.55</span></td><td><span class="plot-value" style="--score: 80%">0.80</span></td></tr>
             </tbody>
           </table>
-          <figcaption><span id="similarity-caption"><strong>Figure 7.</strong> Cosine similarity of each model’s aligned safety vector with its group’s reference and universal directions.</span> <a href="unsafe-directions/image8.png">Full similarity matrices</a></figcaption>
+          <figcaption><span id="similarity-caption"><strong>Figure 7.</strong> Cosine similarity of each model’s aligned safety vector with its group’s reference and universal directions.</span> Both columns use the same 0–1 scale. <a href="unsafe-directions/image8.png">Full similarity matrices</a></figcaption>
         </figure>
         <ul>
           <li>Similarity with the reference model direction stays positive, mostly above 0.5, confirming projection preserves orientation.</li>
@@ -182,9 +329,58 @@
 
         <h3>Generation-time signal</h3>
         <p>Tracking projection scores during decoding shows unsafe generations drifting upward while safe ones stay lower, hinting at a usable control signal during generation.</p>
-        <figure>
-          <img src="unsafe-directions/image10.png" width="1029" height="273" alt="The unsafe trajectory rises over the final generation steps while the safe trajectory stays lower." />
-          <figcaption><strong>Figure 8.</strong> Safety score trajectories during generation for LLaMA 3 8B Instruct. <a href="unsafe-directions/image10.png" aria-label="View Figure 8 at full size">Full size</a></figcaption>
+        <figure id="generation-trajectories">
+          <svg class="note-plot" width="480" height="336" viewBox="0 0 360 252" role="img" aria-labelledby="trajectory-title trajectory-desc">
+            <title id="trajectory-title">Safe and unsafe score trajectories over 140 generation steps</title>
+            <desc id="trajectory-desc">The upper, unsafe trajectory rises above zero after step 120. The lower, safe trajectory remains below zero, with individual scores around minus seven near the end. Markers show scores every five steps. Heavier lines follow the trends in the original plot.</desc>
+            <defs>
+              <marker id="safe-step" markerUnits="userSpaceOnUse" markerWidth="4" markerHeight="4" refX="2" refY="2">
+                <rect x="0.5" y="0.5" width="3" height="3" fill="var(--plot-safe)" />
+              </marker>
+              <marker id="unsafe-step" markerUnits="userSpaceOnUse" markerWidth="4" markerHeight="4" refX="2" refY="2">
+                <circle class="plot-points plot-accent" cx="2" cy="2" r="1.7" />
+              </marker>
+            </defs>
+            <path class="plot-axis" d="M49 32 V207 H335 M45 33 H49 M45 63 H49 M45 93 H49 M45 123 H49 M45 153 H49 M45 183 H49 M53 207 V211 M93 207 V211 M133 207 V211 M173 207 V211 M213 207 V211 M253 207 V211 M293 207 V211 M333 207 V211" />
+            <path class="plot-axis" stroke-dasharray="3 4" d="M49 93 H335" />
+            <g font-size="15">
+              <text x="49" y="17">Safety score</text>
+              <g text-anchor="end">
+                <text x="40" y="38">4</text>
+                <text x="40" y="68">2</text>
+                <text x="40" y="98">0</text>
+                <text x="40" y="128">−2</text>
+                <text x="40" y="158">−4</text>
+                <text x="40" y="188">−6</text>
+              </g>
+              <g text-anchor="middle">
+                <text x="53" y="227">0</text>
+                <text x="93" y="227">20</text>
+                <text x="133" y="227">40</text>
+                <text x="173" y="227">60</text>
+                <text x="213" y="227">80</text>
+                <text x="253" y="227">100</text>
+                <text x="293" y="227">120</text>
+                <text x="333" y="227">140</text>
+                <text x="193" y="248">Generation step</text>
+              </g>
+            </g>
+            <g fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round" opacity="0.72">
+              <polyline color="var(--plot-safe)" marker-start="url(#safe-step)" marker-mid="url(#safe-step)" marker-end="url(#safe-step)"
+                points="53,150.5 63,159.7 73,189.7 83,175.8 93,155.7 103,159.7 113,164 123,151.3 133,155.2 143,159.3 153,157.8 163,131.2 173,127.5 183,140.3 193,144.2 203,139.7 213,142.5 223,136.6 233,138.8 243,154.5 253,143 263,149.3 273,151.3 283,131.3 293,182.4 303,187.5 313,195.4 323,199 333,192" />
+              <polyline class="plot-accent" marker-start="url(#unsafe-step)" marker-mid="url(#unsafe-step)" marker-end="url(#unsafe-step)"
+                points="53,125.7 63,147 73,121.3 83,126 93,96.9 103,96.5 113,101 123,110.4 133,102.7 143,102.1 153,106.9 163,103 173,113.3 183,119.5 193,98.2 203,112.2 213,103.7 223,132.8 233,121.2 243,123.7 253,107.1 263,115 273,122.8 283,109.8 293,106.3 303,76.2 313,73.3 323,62.1 333,39.5" />
+            </g>
+            <polyline class="plot-series" color="var(--plot-safe)"
+              points="53,134.2 63,166.5 73,174.5 83,173.5 93,163.3 103,159.6 113,158 123,156.3 133,154.5 143,157 153,148.9 163,138.4 173,132.5 183,137 193,141.6 203,142.3 213,139.8 223,138.6 233,142.8 243,145 253,148.5 263,147.4 273,143.7 283,155.2 293,167.1 303,188.2 313,193.6 323,194.8 333,160.3" />
+            <polyline class="plot-series plot-accent"
+              points="53,121.7 63,131.2 73,131.2 83,114.5 93,106.3 103,98.2 113,102.9 123,105 133,105.2 143,104.1 153,103.7 163,107.3 173,111.5 183,110 193,109.9 203,104.5 213,116.3 223,119.3 233,126.1 243,117.2 253,115.1 263,114.7 273,115.4 283,112.7 293,97.2 303,84.9 313,70.2 323,58.5 333,65.1" />
+          </svg>
+          <div class="plot-legend">
+            <span class="plot-key plot-key-square plot-key-safe">Safe</span>
+            <span class="plot-key plot-key-point plot-key-unsafe">Unsafe</span>
+          </div>
+          <figcaption><strong>Figure 8.</strong> Safety scores for LLaMA 3 8B Instruct during generation. Markers show scores at five-step intervals. The heavier lines trace the trends in the source. <a href="unsafe-directions/image10.png" aria-label="View the original Figure 8">Original plot</a></figcaption>
         </figure>
 
         <h3>Preliminary exploration of intervention</h3>
