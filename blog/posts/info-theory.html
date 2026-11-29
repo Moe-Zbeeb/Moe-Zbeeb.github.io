@@ -9,7 +9,7 @@
     <link rel="canonical" href="/blog/posts/info-theory.html" />
     <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
     <link rel="stylesheet" href="/css/cv.css?v=20261114" />
-    <link rel="stylesheet" href="/css/notes.css?v=20261122" />
+    <link rel="stylesheet" href="/css/notes.css?v=20261129" />
   </head>
 
   <body>
@@ -42,12 +42,8 @@
             \[ I(p_i) = -\log(p_i) \]
           </p>
 
-          <figure>
-            <img src="diagrams/graph1.png" alt="Information content curve: -log2(p) as a function of probability" />
-            <figcaption>Information content as a function of probability.</figcaption>
-          </figure>
           <p>
-            Take a close look at the graph. You'll notice that when an event is certain (i.e., its probability is \( p = 1 \)), the information content is zero. As the probability decreases, the value of \( -\log(p) \) increases. In other words, the less likely an event is, the more information it conveys when it occurs.
+            When an event is certain (\( p = 1 \)), the information content is zero. As the probability decreases, the value of \( -\log(p) \) increases. In other words, the less likely an event is, the more information it conveys when it occurs.
           </p>
 
           <h3>Entropy</h3>
@@ -66,10 +62,9 @@
           <p>
             \[ H(X) = -\sum_i p_i \log(p_i) \]
           </p>
-          <figure>
-            <img src="diagrams/entropy.png" alt="Binary entropy curve peaking at p = 0.5" />
-            <figcaption>For a coin, entropy peaks at \( p = 0.5 \) — the point of greatest uncertainty — and falls to zero as the outcome becomes certain.</figcaption>
-          </figure>
+          <p>
+            With a base-2 logarithm, a fair coin has one bit of entropy per toss. A coin that always lands heads has zero.
+          </p>
 
           <h3>Coding Scheme Interpretation</h3>
           <p>
@@ -90,10 +85,6 @@
           <p>
             \[ \text{Bits}(p_i) = \log_2\left(\frac{1}{p_i}\right) = -\log_2(p_i) \]
           </p>
-          <figure>
-            <img src="diagrams/coding.png" alt="Bar chart of optimal code lengths for full-timers, part-timers, and contractors" />
-            <figcaption>Frequent outcomes (full-timers) earn short codes; rare ones (contractors) pay for longer codes.</figcaption>
-          </figure>
           <p>
             So, the entropy of the random variable is the average number of bits needed to represent its outcomes under this optimal coding scheme:
           </p>
@@ -128,10 +119,9 @@
           <p>
             \[ D_{KL}(y \,||\, y') = \sum_i y_i \log\left(\frac{y_i}{y'_i}\right) \]
           </p>
-          <figure>
-            <img src="diagrams/cross-entropy-kl.png" alt="True distribution versus a uniform belief, with entropy, cross-entropy, and KL values" />
-            <figcaption>Encoding the true distribution \( y \) with a wrong belief \( y' \) costs cross-entropy \( H(y, y') \) bits; the gap above the optimal \( H(y) \) is the KL divergence.</figcaption>
-          </figure>
+          <p>
+            Suppose four outcomes have probabilities \( (0.50, 0.25, 0.15, 0.10) \). Their entropy is about 1.74 bits. If you treat them as equally likely, you spend two bits per outcome. The extra 0.26 bits per outcome are the KL divergence.
+          </p>
           <p>
             Minimizing cross-entropy is equivalent to minimizing the KL term.
           </p>
@@ -159,12 +149,8 @@
             So knowing about \( x \) doesn't convey anything about \( y \). For independent events, this is exactly what you expect — the probability doesn't change. But if the joint probability \( p(x \cap y) \) is different from \( p(x)p(y) \), that means knowing one tells you something about the other.
           </p>
           <p>
-            Hence, mutual information exists, and it's in the order of \( p(x \cap y) \), measuring how much the joint distribution deviates from independence.
+            Mutual information \( I(X;Y) \) tells you how much knowing \( X \) reduces your uncertainty about \( Y \), on average.
           </p>
-          <figure>
-            <img src="diagrams/mutual-info.png" alt="Venn diagram of H(X), H(Y), the conditional entropies, and the mutual information overlap" />
-            <figcaption>Mutual information \( I(X;Y) \) is the overlap between the two entropies — the uncertainty about one variable that knowing the other removes.</figcaption>
-          </figure>
 
           <h3>Bayes' Rule</h3>
           <p>

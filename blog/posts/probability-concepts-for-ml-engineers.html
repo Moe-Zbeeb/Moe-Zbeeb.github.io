@@ -13,7 +13,7 @@
     <link rel="canonical" href="/blog/posts/probability-concepts-for-ml-engineers.html" />
     <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
     <link rel="stylesheet" href="/css/cv.css?v=20261114" />
-    <link rel="stylesheet" href="/css/notes.css?v=20261122" />
+    <link rel="stylesheet" href="/css/notes.css?v=20261129" />
   </head>
 
   <body>
@@ -236,21 +236,51 @@
               \mathrm{Cov}(X,Y) = \mathbb{E}[(X-\mathbb{E}[X])(Y-\mathbb{E}[Y])]
             \]
           </p>
-          <h3>Variance Behavior</h3>
+          <h3 id="variance">Variance Behavior</h3>
           <p>
             Variance is about distance from the mean. When most values stay close to the mean, variance
             is small. When values spread far away, variance grows. Because the deviations are squared,
             far-away points matter much more than nearby points.
           </p>
           <figure>
-            <img src="diagrams/variance-behavior.png" alt="Two bell curves with the same mean: one narrow low-variance curve and one wider high-variance curve" />
+            <svg class="note-plot" width="360" height="152" viewBox="0 0 360 152" role="img" aria-labelledby="variance-title variance-description" font-size="15">
+              <title id="variance-title">Two normal distributions with mean zero</title>
+              <desc id="variance-description">The solid curve has variance 1 and peaks at a density of about 0.4. The dashed curve has variance 4, peaks at about 0.2, and has heavier tails.</desc>
+              <path class="plot-axis" d="M36 24V124H324 M32 36h4 M32 80h4 M36 124v4 M180 124v4 M324 124v4" />
+              <text x="36" y="16">Density</text>
+              <g text-anchor="end">
+                <text x="28" y="41">0.4</text>
+                <text x="28" y="85">0.2</text>
+              </g>
+              <g text-anchor="middle">
+                <text x="36" y="146">−4</text>
+                <text x="180" y="146">0</text>
+                <text x="324" y="146">4</text>
+              </g>
+              <text x="337" y="128" font-style="italic">x</text>
+              <polyline class="plot-series plot-accent" points="
+                36,124 43.2,123.9 50.4,123.9 57.6,123.7 64.8,123.5 72,123 79.2,122.3 86.4,121
+                93.6,119.1 100.8,116.2 108,112.1 115.2,106.6 122.4,99.6 129.6,91.1 136.8,81.3 144,70.8
+                151.2,60.3 158.4,50.7 165.6,43 172.8,38 180,36.2 187.2,38 194.4,43 201.6,50.7
+                208.8,60.3 216,70.8 223.2,81.3 230.4,91.1 237.6,99.6 244.8,106.6 252,112.1 259.2,116.2
+                266.4,119.1 273.6,121 280.8,122.3 288,123 295.2,123.5 302.4,123.7 309.6,123.9 316.8,123.9 324,124" />
+              <polyline class="plot-series" stroke-dasharray="5 4" points="
+                36,118.1 43.2,116.8 50.4,115.3 57.6,113.7 64.8,111.8 72,109.8 79.2,107.5 86.4,105.1
+                93.6,102.6 100.8,100 108,97.4 115.2,94.7 122.4,92.1 129.6,89.7 136.8,87.3 144,85.3
+                151.2,83.5 158.4,82 165.6,81 172.8,80.3 180,80.1 187.2,80.3 194.4,81 201.6,82
+                208.8,83.5 216,85.3 223.2,87.3 230.4,89.7 237.6,92.1 244.8,94.7 252,97.4 259.2,100
+                266.4,102.6 273.6,105.1 280.8,107.5 288,109.8 295.2,111.8 302.4,113.7 309.6,115.3 316.8,116.8 324,118.1" />
+              <path class="plot-series plot-accent" d="M233 30h24" />
+              <text x="263" y="35">Variance 1</text>
+              <path class="plot-series" stroke-dasharray="5 4" d="M233 51h24" />
+              <text x="263" y="56">Variance 4</text>
+            </svg>
             <figcaption>
-              Both distributions have the same mean. The narrow curve has low variance because values
-              concentrate near the mean. The wide curve has high variance because probability mass
-              spreads farther into the tails.
+              Both curves have mean zero. Increasing the variance from 1 to 4 doubles the standard
+              deviation, so the dashed curve spreads the same probability over a wider range.
             </figcaption>
           </figure>
-          <h3>Covariance Behavior</h3>
+          <h3 id="covariance">Covariance Behavior</h3>
           <p>
             Covariance is about how two variables move relative to their own means. If \(X\) is above
             its mean when \(Y\) is also above its mean, their product of deviations is positive. If one
@@ -258,11 +288,53 @@
             linear movement, the positive and negative products mostly cancel.
           </p>
           <figure>
-            <img src="diagrams/covariance-behavior.png" alt="Three scatter plots showing positive covariance, near-zero covariance, and negative covariance" />
+            <svg class="note-plot" width="360" height="122" viewBox="0 0 360 122" role="img" aria-labelledby="covariance-title covariance-description" font-size="16">
+              <title id="covariance-title">Positive, zero, and negative covariance</title>
+              <desc id="covariance-description">Each panel shows seven equally likely pairs on the same axes. The points rise from left to right in the first panel, form a symmetric U in the second, and fall in the third.</desc>
+              <defs>
+                <path id="covariance-axes" class="plot-axis" d="M-44 0H44 M0 42V-42" />
+                <g id="positive-covariance-points" class="plot-points">
+                  <circle cx="-33" cy="33" r="3" />
+                  <circle cx="-22" cy="11" r="3" />
+                  <circle cx="-11" cy="22" r="3" />
+                  <circle cx="0" cy="0" r="3" />
+                  <circle cx="11" cy="-22" r="3" />
+                  <circle cx="22" cy="-11" r="3" />
+                  <circle cx="33" cy="-33" r="3" />
+                </g>
+              </defs>
+              <g transform="translate(58 53)">
+                <use href="#covariance-axes" />
+                <use href="#positive-covariance-points" />
+                <text x="43" y="17" font-style="italic">x</text>
+                <text x="5" y="-35" font-style="italic">y</text>
+              </g>
+              <g transform="translate(180 53)">
+                <use href="#covariance-axes" />
+                <g class="plot-points">
+                  <circle cx="-33" cy="-27.5" r="3" />
+                  <circle cx="-22" cy="0" r="3" />
+                  <circle cx="-11" cy="16.5" r="3" />
+                  <circle cx="0" cy="22" r="3" />
+                  <circle cx="11" cy="16.5" r="3" />
+                  <circle cx="22" cy="0" r="3" />
+                  <circle cx="33" cy="-27.5" r="3" />
+                </g>
+              </g>
+              <g transform="translate(302 53)">
+                <use href="#covariance-axes" />
+                <use href="#positive-covariance-points" transform="scale(1 -1)" />
+              </g>
+              <g text-anchor="middle">
+                <text x="58" y="117">Positive</text>
+                <text x="180" y="117">Zero</text>
+                <text x="302" y="117">Negative</text>
+              </g>
+            </svg>
             <figcaption>
-              Positive covariance means the variables tend to move together. Negative covariance means
-              they tend to move in opposite directions. Near-zero covariance means there is no clear
-              linear co-movement, though nonlinear relationships may still exist.
+              Each dot is equally likely, and the axes cross at the means of \(X\) and \(Y\). In the
+              middle panel, opposite values of \(X\) give the same \(Y\). Their contributions to
+              covariance cancel, even though \(X\) determines \(Y\).
             </figcaption>
           </figure>
           <p>

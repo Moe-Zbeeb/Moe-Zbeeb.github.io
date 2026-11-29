@@ -67,16 +67,59 @@
 
 .note-article figure {
   margin: 24px 0;
+  break-inside: avoid;
 }
 
-.note-article figure img {
+.note-article figure img,
+.note-plot {
   display: block;
   max-width: 100%;
   height: auto;
+  margin-inline: auto;
+}
+
+.note-plot text,
+.plot-points {
+  fill: currentColor;
+}
+
+.plot-axis,
+.plot-series {
+  fill: none;
+  stroke: currentColor;
+}
+
+.plot-axis {
+  color: #777;
+  stroke-width: 1;
+}
+
+.plot-series {
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.plot-accent {
+  color: var(--link-color);
 }
 
 .note-article figcaption {
-  margin-top: 8px;
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px solid #ddd;
+  line-height: 1.45;
+}
+
+.note-article figcaption strong {
+  color: #222;
+}
+
+.note-article figcaption a {
+  margin-inline-start: 0.4em;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .table-wrap,
@@ -114,6 +157,24 @@
   overflow-wrap: normal;
 }
 
+.numeric-table tbody th {
+  font-weight: normal;
+}
+
+.note-article .numeric-table td,
+.note-article .numeric-table thead th:not(:first-child) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.numeric-table tbody + tbody {
+  border-top: 2px solid #aaa;
+}
+
+.numeric-table tbody:last-child tr:last-child > * {
+  border-bottom: 0;
+}
+
 .note-article .best {
   background: #e2f0d9;
 }
@@ -121,5 +182,10 @@
 @media (max-width: 560px) {
   .notes-page {
     padding: 16px;
+  }
+
+  .note-article .numeric-table th,
+  .note-article .numeric-table td {
+    padding-inline: 4px;
   }
 }

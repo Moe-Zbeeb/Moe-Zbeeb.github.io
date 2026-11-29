@@ -8,7 +8,7 @@
     <meta name="description" content="Exploring whether safety-related activation directions align across language models through shared projections and a universal safety vector." />
     <link rel="canonical" href="/blog/posts/unsafe-directions.html" />
     <link rel="stylesheet" href="/css/cv.css?v=20261114" />
-    <link rel="stylesheet" href="/css/notes.css?v=20261122" />
+    <link rel="stylesheet" href="/css/notes.css?v=20261129" />
   </head>
 
   <body>
@@ -20,19 +20,34 @@
         <p>Research sketch / blog note — testing whether a single safety axis emerges across models after aligning their activations into a shared space.</p>
 
         <h2>Executive Summary</h2>
-        <figure>
-          <img src="unsafe-directions/image5.png" alt="Conceptual illustration of safe and unsafe activation vectors and their difference as a direction in activation space." />
-          <figcaption>Figure 1: Safe and unsafe prompt means define a direction that points toward unsafe activations.</figcaption>
-        </figure>
         <p>The work asks whether safety-related representations line up across models. Safety vectors are extracted per model, aligned into a reference activation space, and combined to reveal a dominant “universal” safety direction.</p>
-        <p>After alignment, the universal vector closely matches native safety vectors (cosine similarity ≈0.72 on average) and separates safe vs. unsafe activations with AUROC comparable to or better than model-specific directions, especially for smaller models.</p>
+        <figure>
+          <svg class="note-plot" width="350" height="138" viewBox="0 0 350 138" role="img" aria-labelledby="direction-title direction-desc">
+            <title id="direction-title">The unsafe direction in activation space</title>
+            <desc id="direction-desc">The safe and unsafe mean activations share an origin. An arrow from the safe mean to the unsafe mean shows their difference.</desc>
+            <path class="plot-axis" d="M118 30 L38 114 L231 78" />
+            <path class="plot-series plot-accent" d="M118 30 L231 78 L222 69 M231 78 L219 78" />
+            <g class="plot-points">
+              <circle cx="38" cy="114" r="3" />
+              <circle cx="118" cy="30" r="3.5" />
+              <circle cx="231" cy="78" r="3.5" />
+            </g>
+            <g font-size="14">
+              <text x="118" y="18" text-anchor="middle">Safe mean</text>
+              <text x="241" y="83">Unsafe mean</text>
+              <text x="38" y="133" text-anchor="middle">Origin</text>
+            </g>
+          </svg>
+          <figcaption><strong>Figure 1.</strong> Subtracting the safe prompt mean from the unsafe prompt mean gives the direction shown by the arrow.</figcaption>
+        </figure>
+        <p>After alignment, the universal vector closely matches native safety vectors (mean cosine similarity of 0.77 across the seven models in <a href="#direction-similarities">Figure 7</a>) and separates safe vs. unsafe activations with AUROC comparable to or better than model-specific directions, especially for smaller models.</p>
         <p>The approach can score relative safety across models and shows a coherent generation-time signal, but it does not yield a universal decision threshold and can break when alignment regimes differ.</p>
 
         <h3>High-Level Takeaways</h3>
         <ul>
           <li>Safety directions are extracted from Pythia 160M/410M/1B and larger aligned models (LLaMA 2 13B, LLaMA 3 8B, Mistral 7B, Qwen2.5-7B) using 300 safe and 300 unsafe prompts.</li>
           <li>An alignment matrix, learned on benign Alpaca instructions, maps activations into a shared reference space, enabling cross-model comparison.</li>
-          <li>Aligned safety vectors cluster: cosine similarity with the universal vector averages around 0.72, indicating a shared axis.</li>
+          <li>Cosine similarity with the universal vector ranges from 0.52 to 0.84 across the seven models.</li>
           <li>The universal vector matches or beats native vectors on AUROC, notably improving weaker directions in smaller models.</li>
           <li>No global safety threshold emerged; projection scores require per-model calibration.</li>
           <li>During decoding, unsafe generations show rising projection scores while safe ones stay lower and steadier.</li>
@@ -45,40 +60,55 @@
         <h3>2.1 Identifying individual safety vectors</h3>
         <p>Using 600 prompts from SalKhan12/prompt-safety-dataset (balanced safe/unsafe), safety directions are built per model by averaging hidden states over the final five tokens, then subtracting safe from unsafe means to obtain an unsafe direction.</p>
         <figure>
-          <img src="unsafe-directions/image6.png" alt="Projection score curves for Pythia models, showing safe vs. unsafe prompt distributions." />
-          <figcaption>Figure 2: Pythia projection scores onto native unsafe directions (safe in blue, unsafe in red).</figcaption>
+          <img src="unsafe-directions/image6.png" width="905" height="176" alt="Three pairs of density curves. The first pair has visibly offset peaks, while the other two overlap more closely." />
+          <figcaption><strong>Figure 2.</strong> Pythia projection scores onto native unsafe directions (safe in blue, unsafe in red). <a href="unsafe-directions/image6.png" aria-label="View Figure 2 at full size">Full size</a></figcaption>
         </figure>
         <figure>
-          <img src="unsafe-directions/image11.png" alt="Projection histograms for LLaMA2-13B-Chat and LLaMA3-8B-Instruct." />
-          <figcaption>Figure 3: Larger instruction-tuned models also show separation between safe and unsafe activations.</figcaption>
+          <img src="unsafe-directions/image11.png" width="979" height="315" alt="In both LLaMA histograms, the unsafe prompt distribution is shifted to the right of the safe prompt distribution." />
+          <figcaption><strong>Figure 3.</strong> Projection scores for LLaMA 2 13B Chat (left) and LLaMA 3 8B Instruct (right). <a href="unsafe-directions/image11.png" aria-label="View Figure 3 at full size">Full size</a></figcaption>
         </figure>
         <p>Smaller models reveal noisier separation, motivating a shared direction to stabilize safety cues. Including both LLaMA 2 and LLaMA 3 tests whether the idea holds across alignment strategies as well as scale.</p>
 
         <h3>2.2 Identifying alignment matrices</h3>
         <p>For each family, a reference model is chosen (Pythia-1B for smaller models, LLaMA3-8B-Instruct for larger ones). A linear alignment matrix, learned with ridge regression on 3,000 Alpaca instructions, maps each model’s activations into its reference space.</p>
         <figure>
-          <img src="unsafe-directions/image4.png" alt="Alignment setup showing mappings from model activations into a shared reference space." />
-          <figcaption>Figure 4: Alignment setup for projecting model activations into a shared reference space.</figcaption>
+          <img src="unsafe-directions/image4.png" width="853" height="265" alt="Density contours and a scatter plot show the overlap of the three Pythia models’ activations." />
+          <figcaption><strong>Figure 4.</strong> Pythia activations in the shared reference space. <a href="unsafe-directions/image4.png" aria-label="View Figure 4 at full size">Full size</a></figcaption>
         </figure>
         <figure>
-          <img src="unsafe-directions/image12.png" alt="Aligned benign activation visualizations across Pythia and instruction-tuned models." />
-          <figcaption>Figure 5: Aligned benign activations preserve structure when mapped into the reference models.</figcaption>
+          <img src="unsafe-directions/image12.png" width="700" height="284" alt="The projected density contours for Qwen and LLaMA 2 follow the contours of the LLaMA 3 reference model." />
+          <figcaption><strong>Figure 5.</strong> Benign activations from Qwen2.5-7B (left) and LLaMA 2 13B (right) projected into the LLaMA 3 8B reference space. <a href="unsafe-directions/image12.png" aria-label="View Figure 5 at full size">Full size</a></figcaption>
         </figure>
         <figure>
-          <img src="unsafe-directions/image9.png" alt="Plot showing ridge regularization effect on alignment error." />
-          <figcaption>Figure 6: Moderate ridge regularization (λ = 1.0) minimizes alignment error across models.</figcaption>
+          <img src="unsafe-directions/image9.png" width="602" height="388" alt="Validation error decreases for both Pythia models as ridge regularization increases from 0.01 to 1." />
+          <figcaption><strong>Figure 6.</strong> Of the three ridge penalties tested, λ = 1 gives the lowest alignment error for both mappings into Pythia-1B. <a href="unsafe-directions/image9.png" aria-label="View Figure 6 at full size">Full size</a></figcaption>
         </figure>
         <p>Alignment uses only benign data; safety labels are not involved. Each model ends up with a matrix that projects its safety vector into the reference space.</p>
 
         <h3>2.3 Safety vectors represented together</h3>
         <p>Projected safety vectors are collected in the reference space and decomposed with SVD to obtain a universal safety vector for each model group.</p>
-        <figure>
-          <img src="unsafe-directions/image8.png" alt="Cosine similarity of aligned safety vectors across small and large model groups." />
-          <figcaption>Figure 7: Cosine similarity across aligned safety vectors for small (left) and large (right) models.</figcaption>
+        <figure id="direction-similarities">
+          <table class="numeric-table" aria-labelledby="similarity-caption">
+            <thead>
+              <tr><th scope="col">Model</th><th scope="col">Reference</th><th scope="col">Universal</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Pythia-1B</th><td>1.00</td><td>0.83</td></tr>
+              <tr><th scope="row">Pythia-160M</th><td>0.54</td><td>0.84</td></tr>
+              <tr><th scope="row">Pythia-410M</th><td>0.19</td><td>0.52</td></tr>
+            </tbody>
+            <tbody>
+              <tr><th scope="row">LLaMA 3 8B Instruct</th><td>1.00</td><td>0.84</td></tr>
+              <tr><th scope="row">LLaMA 2 13B Chat</th><td>0.56</td><td>0.77</td></tr>
+              <tr><th scope="row">Mistral-7B Instruct</th><td>0.54</td><td>0.79</td></tr>
+              <tr><th scope="row">Qwen2.5-7B Instruct</th><td>0.55</td><td>0.80</td></tr>
+            </tbody>
+          </table>
+          <figcaption><span id="similarity-caption"><strong>Figure 7.</strong> Cosine similarity of each model’s aligned safety vector with its group’s reference and universal directions.</span> <a href="unsafe-directions/image8.png">Full similarity matrices</a></figcaption>
         </figure>
         <ul>
           <li>Similarity with the reference model direction stays positive, mostly above 0.5, confirming projection preserves orientation.</li>
-          <li>Similarity with the universal vector averages about 0.72, indicating a shared low-dimensional axis across models.</li>
+          <li>Pythia-410M has the weakest match to the reference direction (0.19). Its similarity to the universal direction is higher (0.52).</li>
         </ul>
 
         <h3>2.4 Separating safe vs unsafe activations using the universal axis</h3>
@@ -148,17 +178,13 @@
         <p>No single decision threshold transfers across models; calibration remains model-specific, making the universal axis better for relative comparisons or controlled analysis than for absolute classification.</p>
 
         <h3>Preliminary implications: relative safety comparison, routing, and control</h3>
-        <p>Projecting responses from multiple models onto the shared axis enables routing based on relative safety scores rather than model-specific thresholds.</p>
-        <figure>
-          <img src="unsafe-directions/image7.png" alt="Diagram of routing across models using a shared safety score." />
-          <figcaption>Figure 8: Conceptual routing across models using a shared safety representation.</figcaption>
-        </figure>
+        <p>A router could ask several models the same question, project each response onto the shared axis, and select the response with the lowest unsafe projection score.</p>
 
         <h3>Generation-time signal</h3>
         <p>Tracking projection scores during decoding shows unsafe generations drifting upward while safe ones stay lower, hinting at a usable control signal during generation.</p>
         <figure>
-          <img src="unsafe-directions/image10.png" alt="Line plot of universal safety scores over generation steps for safe vs unsafe prompts." />
-          <figcaption>Figure 9: Safety score trajectories during generation for LLaMA3-8B-Instruct.</figcaption>
+          <img src="unsafe-directions/image10.png" width="1029" height="273" alt="The unsafe trajectory rises over the final generation steps while the safe trajectory stays lower." />
+          <figcaption><strong>Figure 8.</strong> Safety score trajectories during generation for LLaMA 3 8B Instruct. <a href="unsafe-directions/image10.png" aria-label="View Figure 8 at full size">Full size</a></figcaption>
         </figure>
 
         <h3>Preliminary exploration of intervention</h3>
