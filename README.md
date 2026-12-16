@@ -1,4 +1,4 @@
-# Mohammad Zbeeb
+# Mohamad Zbib
 
 Personal website, publications, and research notes. Built with static HTML, CSS, and JavaScript and hosted on GitHub Pages.
 
