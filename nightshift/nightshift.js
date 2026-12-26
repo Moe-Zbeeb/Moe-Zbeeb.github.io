@@ -191,7 +191,7 @@ function updateGuide() {
     get(id).hidden = hasBlanks()
     get(id).textContent = editor.value.trim() ? "Add template" : "Use template"
   }
-  if (!editor.value) editor.rows = 4
+  if (!editor.value) editor.rows = 3
 }
 
 function insertGuide() {

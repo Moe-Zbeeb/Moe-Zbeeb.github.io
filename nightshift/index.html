@@ -8,26 +8,24 @@
       content="Request GPU time for an overnight research experiment with AI Journey or AUB Frontier AI Fellows."
     />
     <meta name="referrer" content="no-referrer" />
-    <meta name="theme-color" content="#09162b" />
+    <meta name="theme-color" content="#fbf2e5" />
     <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src https://nightshift-gpu-queue.mhmdzbyb829.chatgpt.site"
     />
     <title>Nightshift · Request GPU time</title>
     <link rel="canonical" href="https://zbib.net/nightshift/" />
-    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="favicon.svg?v=campus3" type="image/svg+xml" />
     <link rel="preload" href="newsreader.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="beirut.webp" as="image" />
-    <link rel="stylesheet" href="nightshift.css?v=beirut1" />
-    <script src="nightshift.js?v=beirut1" defer></script>
+    <link rel="preload" href="campus.webp" as="image" />
+    <link rel="stylesheet" href="nightshift.css?v=campus3" />
+    <script src="nightshift.js?v=campus3" defer></script>
   </head>
   <body>
     <div class="paper">
       <header class="masthead">
         <div class="headerInner">
-          <a class="brand" href="/nightshift/"
-            ><img src="favicon.svg" width="41" height="41" alt="" />Nightshift</a
-          >
+          <a class="brand" href="/nightshift/">Nightshift</a>
           <nav aria-label="Nightshift">
             <button id="new-request" type="button" aria-current="page">New request</button>
             <button id="my-requests" type="button">My requests</button>
@@ -55,13 +53,13 @@
         >
         <form id="job-form" class="columns" method="post">
           <section class="panel details">
-            <h2>Job details</h2>
+            <h2>Experiment</h2>
             <label
               >Job name
               <input
                 name="name"
                 id="job-name"
-                placeholder="e.g. Compare checkpoints"
+                placeholder="Compare two checkpoints"
                 required
                 maxlength="120"
                 autocomplete="off"
@@ -104,15 +102,15 @@
                   <button type="button" class="textButton" id="example">Example</button>
                 </div>
               </div>
-              <p id="hint">Describe the steps, inputs and expected results.</p>
+              <p class="visually-hidden" id="hint">Describe the steps, inputs, and expected results.</p>
               <textarea
                 required
                 name="instructions"
                 id="prompt"
                 aria-describedby="hint privacy"
-                rows="4"
+                rows="3"
                 maxlength="6000"
-                placeholder="Compare two checkpoints on the validation set. Use…"
+                placeholder="Describe the steps, inputs, and expected results."
               ></textarea>
             </div>
             <div class="hint" id="privacy">Leave out passwords, access tokens and sensitive data.</div>
@@ -140,10 +138,9 @@
             </div>
           </section>
           <section class="panel resources">
-            <div class="phases" aria-hidden="true"></div>
-            <h2>Compute requirements</h2>
+            <h2>Compute</h2>
             <label
-              >GPU preference
+              >GPU
               <select name="model" id="model">
                 <option>Any available</option>
                 <option>NVIDIA A100</option>
@@ -166,7 +163,7 @@
                 </div>
               </div>
               <label
-                >Est. runtime
+                >Runtime
                 <select name="runtime" id="runtime">
                   <option value="15">15 min</option>
                   <option value="30">30 min</option>
@@ -221,7 +218,7 @@
         </section>
       </main>
       <footer>
-        <a href="/blog/"><img src="back.svg" alt="" width="17" height="17" /> Mohamad Zbib</a>
+        <a href="/blog/">Mohamad Zbib</a>
         <p id="disclosure">Your request and contact details will be emailed to both reviewers.</p>
         <a href="https://nightshift-gpu-queue.mhmdzbyb829.chatgpt.site/#queue">Reviewer sign-in</a>
       </footer>
