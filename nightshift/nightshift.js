@@ -191,7 +191,7 @@ function updateGuide() {
     get(id).hidden = hasBlanks()
     get(id).textContent = editor.value.trim() ? "Add template" : "Use template"
   }
-  if (!editor.value) editor.rows = 6
+  if (!editor.value) editor.rows = 4
 }
 
 function insertGuide() {
@@ -199,7 +199,7 @@ function insertGuide() {
   const prefix = editor.value.trim() ? editor.value.trim() + "\n\n" : ""
   const full = prefix + template.slice(prefix ? 1 : 0).join("\n")
   if (full.length > editor.maxLength) {
-    editor.setCustomValidity("Shorten your prompt before adding the template.")
+    editor.setCustomValidity("Shorten your instructions before adding the template.")
     editor.reportValidity()
     return
   }
@@ -264,7 +264,7 @@ form.addEventListener("submit", async (event) => {
   if (!nameInput.value.trim()) nameInput.setCustomValidity("Enter a job name.")
   if (!data.get("requester").trim()) form.elements.requester.setCustomValidity("Enter your name.")
   if (!editor.value.trim() || hasBlanks())
-    editor.setCustomValidity("Complete the prompt and replace all template placeholders.")
+    editor.setCustomValidity("Fill in the instructions and replace each part of the template.")
   for (const input of links.querySelectorAll("input")) validateLink(input)
   if (!form.reportValidity()) return
   display("submit-error", "")
@@ -413,6 +413,7 @@ async function loadHistory(notice = "") {
 
 function changeView(historyOpen, navigate = true) {
   form.hidden = historyOpen
+  get("disclosure").hidden = historyOpen
   get("history").hidden = !historyOpen
   get("new-request").removeAttribute("aria-current")
   get("my-requests").removeAttribute("aria-current")
