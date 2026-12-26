@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Request GPU time for an overnight research experiment with AI Journey or AUB Frontier AI Fellows."
+    />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#f7f3e7" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src https://nightshift-gpu-queue.mhmdzbyb829.chatgpt.site"
+    />
+    <title>Nightshift · Request GPU time</title>
+    <link rel="canonical" href="https://zbib.net/nightshift/" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="newsreader.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="nightshift.css" />
+    <script src="nightshift.js" defer></script>
+  </head>
+  <body>
+    <div class="paper">
+      <header>
+        <div class="headerInner">
+          <a class="brand" href="/nightshift/"
+            ><img src="favicon.svg" width="41" height="41" alt="" />Nightshift</a
+          >
+          <nav aria-label="Nightshift">
+            <button id="new-request" type="button" aria-current="page">New request</button>
+            <button id="my-requests" type="button">My requests</button>
+          </nav>
+          <div class="tools">
+            <button type="button" class="quiet how" aria-label="How it works" id="help">
+              <svg
+                aria-hidden="true"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <path d="M9.2 9a3 3 0 1 1 4.7 2.6C12 12.8 12 13 12 14m0 3h.01" />
+              </svg>
+              <span>How it works</span>
+            </button>
+          </div>
+        </div>
+      </header>
+      <main>
+        <div class="hero">
+          <div class="art" aria-hidden="true"></div>
+          <div class="intro">
+            <h1 tabindex="-1">Request GPU time</h1>
+            <p id="subtitle">
+              Overnight runs for students in
+              <a href="https://ai-journey-newsletter.vercel.app/">AI Journey</a> and
+              <a href="https://aub-faf.com/#top">AUB Frontier AI Fellows</a>.
+            </p>
+          </div>
+        </div>
+        <noscript
+          ><p class="error">
+            Enable JavaScript to send a request or contact <a href="/blog/#bio">Mohamad Zbib</a> for help.
+          </p></noscript
+        >
+        <form id="job-form" class="columns" method="post">
+          <section class="panel details">
+            <h2>Job details</h2>
+            <label
+              >Job name
+              <input
+                name="name"
+                id="job-name"
+                placeholder="e.g. Compare checkpoints"
+                required
+                maxlength="120"
+                autocomplete="off"
+              />
+            </label>
+            <div class="resourceInputs" id="links">
+              <div class="briefHeading">
+                <label for="first-link"
+                  ><span>Resource links <span class="optional">(optional)</span></span></label
+                >
+                <button class="textButton" type="button" id="add-link">
+                  <span aria-hidden="true">+</span> Add link
+                </button>
+              </div>
+              <div class="resourceRow">
+                <span class="withIcon">
+                  <svg
+                    aria-hidden="true"
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                  >
+                    <path
+                      d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.8 1.8M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.8-1.8"
+                    />
+                  </svg>
+                  <input
+                    id="first-link"
+                    name="link"
+                    aria-label="Resource link 1"
+                    placeholder="Hugging Face, GitHub, etc."
+                    inputmode="url"
+                    autocomplete="off"
+                    autocapitalize="none"
+                    spellcheck="false"
+                    maxlength="2048"
+                  />
+                </span>
+                <button class="icon remove-link" type="button" aria-label="Remove resource link 1" hidden>
+                  ×
+                </button>
+              </div>
+            </div>
+            <div class="instructions">
+              <div class="briefHeading">
+                <label for="prompt">Codex prompt</label>
+                <div class="guideLinks">
+                  <button type="button" class="textButton" id="use-template">Use template</button>
+                  <button type="button" class="textButton" id="example">Example</button>
+                </div>
+              </div>
+              <p id="hint">
+                Write the task as you’d give it to Codex. Include the setup, inputs, steps, outputs and how to
+                check them.
+              </p>
+              <textarea
+                required
+                name="instructions"
+                id="prompt"
+                aria-describedby="hint privacy"
+                rows="6"
+                maxlength="6000"
+                placeholder="Compare two checkpoints on the validation set. Use…"
+              ></textarea>
+            </div>
+            <div class="hint" id="privacy">Leave out passwords, access tokens and sensitive data.</div>
+            <div class="pair contact">
+              <label
+                >Your name<input
+                  required
+                  name="requester"
+                  maxlength="100"
+                  autocomplete="name"
+                  placeholder="Full name"
+              /></label>
+              <label
+                >Contact email<input
+                  required
+                  name="email"
+                  type="email"
+                  maxlength="254"
+                  autocomplete="email"
+                  placeholder="you@example.edu"
+              /></label>
+            </div>
+            <div hidden>
+              <label>Website<input type="text" name="website" autocomplete="off" tabindex="-1" /></label>
+            </div>
+          </section>
+          <section class="panel resources">
+            <h2>Compute requirements</h2>
+            <label
+              >GPU preference
+              <select name="model" id="model">
+                <option>Any available</option>
+                <option>NVIDIA A100</option>
+                <option>NVIDIA H100</option>
+                <option>Other</option>
+              </select>
+            </label>
+            <small id="model-help" hidden>Specify the model in your Codex prompt.</small>
+            <div class="pair">
+              <div class="field">
+                <label for="quantity">GPU count</label>
+                <div class="stepper">
+                  <button type="button" aria-label="Remove one GPU" id="minus" disabled>−</button>
+                  <input type="number" name="quantity" id="quantity" min="1" max="99" required value="1" />
+                  <button type="button" aria-label="Add one GPU" id="plus">+</button>
+                </div>
+              </div>
+              <label
+                >Est. runtime
+                <select name="runtime" id="runtime">
+                  <option value="15">15 min</option>
+                  <option value="30">30 min</option>
+                  <option value="60">1 hour</option>
+                  <option value="120">2 hours</option>
+                  <option value="180">3 hours</option>
+                  <option value="240" selected>4 hours</option>
+                  <option value="300">5 hours</option>
+                  <option value="360">6 hours</option>
+                  <option value="420">7 hours</option>
+                  <option value="480">8 hours</option>
+                  <option value="600">10 hours</option>
+                  <option value="720">12 hours</option>
+                  <option value="960">16 hours</option>
+                  <option value="1440">24 hours</option>
+                  <option value="custom">Custom</option>
+                </select>
+              </label>
+            </div>
+            <label id="duration" hidden
+              >Runtime in minutes
+              <input id="minutes" type="number" min="1" max="43200" value="90" required disabled />
+            </label>
+            <div class="manual">
+              <h3>Before you submit</h3>
+              <p>
+                Check that I can open your code, data and checkpoints. I review each request and start
+                approved jobs by hand.
+              </p>
+              <p>Use <strong>My requests</strong> in this browser to check the status and see results.</p>
+            </div>
+            <div class="estimate">
+              <div>
+                <span>Estimated usage</span
+                ><strong aria-live="polite" id="estimate">4 <span>GPU-hours</span></strong>
+              </div>
+            </div>
+            <p id="submit-error" class="error" role="alert" hidden></p>
+            <button class="primary" type="submit" id="submit" disabled>Submit request</button>
+            <div class="hint centered">Your job will go into the review queue.</div>
+          </section>
+        </form>
+        <section id="history" class="queue" hidden>
+          <div class="queueHead">
+            <h2>Request history</h2>
+            <button type="button" class="textButton" id="refresh">Refresh</button>
+          </div>
+          <div id="saved" class="notice" role="status" hidden></div>
+          <div id="history-error" class="error" role="alert" hidden></div>
+          <div id="jobs" aria-live="polite"></div>
+          <div class="queueFooter">
+            <p class="hint" id="storage-hint">
+              Anyone using this browser profile can see these updates. Clearing site data removes access on
+              this device.
+            </p>
+            <button type="button" class="textButton" id="forget" hidden>Forget this browser</button>
+          </div>
+        </section>
+      </main>
+      <footer>
+        <a href="/blog/">← Mohamad Zbib</a
+        ><a href="https://nightshift-gpu-queue.mhmdzbyb829.chatgpt.site/#queue">Reviewer sign-in</a>
+      </footer>
+    </div>
+    <dialog id="guide" aria-labelledby="guide-title">
+      <div class="modalBody">
+        <button class="icon close" type="button" aria-label="Close">×</button>
+        <h2 id="guide-title">How Nightshift works</h2>
+        <section class="steps">
+          <div>
+            <h3>1. Link your materials</h3>
+            <p>
+              Add links to your repository, Hugging Face models, datasets or notebooks. You can paste several
+              URLs at once, one per line. Share only files you have permission to use.
+            </p>
+          </div>
+          <div>
+            <h3>2. Describe one reproducible run</h3>
+            <p>
+              Fill in the Codex template with the revision, setup, command, data split, expected files and a
+              way to check the result. Choose the GPU count and estimated runtime.
+            </p>
+          </div>
+          <div>
+            <h3>3. Submit for review</h3>
+            <p>
+              I’ll review the request and run approved jobs manually. I may use your email to ask about
+              missing details.
+            </p>
+          </div>
+          <div>
+            <h3>4. Check back here</h3>
+            <p>
+              Open My requests in this browser to see plans, progress and results. You can withdraw a pending
+              job. Run dates use Eastern time.
+            </p>
+          </div>
+        </section>
+      </div>
+    </dialog>
+    <dialog id="sample" aria-labelledby="example-title">
+      <div class="modalBody">
+        <button class="icon close" type="button" aria-label="Close">×</button>
+        <h2 id="example-title">Example Codex prompt</h2>
+        <p>Replace the names and paths with ones from your own project.</p>
+        <div class="exampleText">
+          <p>Compare the validation accuracy of two ResNet-18 checkpoints on CIFAR-10.</p>
+          <p>
+            Use eval.py at tag v1.2.0 in the linked repository. Set up Python 3.11 in a fresh environment with
+            requirements.txt.
+          </p>
+          <p>
+            Read the 5,000 validation examples in data/cifar10/val. Run eval.py once with weights/base.pt and
+            once with weights/tuned.pt. Use batch size 128 and seed 42 for both runs.
+          </p>
+          <p>
+            Write the top-1 accuracy and sample count to results/comparison.csv. Save both logs in results/.
+          </p>
+          <p>Check that both runs evaluated 5,000 examples. Report the difference in percentage points.</p>
+        </div>
+        <div class="guideButtons">
+          <button type="button" class="quiet" id="back">Back to form</button>
+          <button type="button" class="secondary" id="example-template">Use template</button>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="confirm" aria-labelledby="confirm-title">
+      <div class="modalBody">
+        <h2 id="confirm-title"></h2>
+        <p id="confirm-text"></p>
+        <div class="guideButtons">
+          <button type="button" class="quiet" id="cancel">Cancel</button>
+          <button type="button" class="secondary" id="confirm-action">Confirm</button>
+        </div>
+      </div>
+    </dialog>
+  </body>
+</html>
